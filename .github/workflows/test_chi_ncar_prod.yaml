@@ -1,0 +1,23 @@
+name: run smoke tests for CHI@NCAR
+
+on:
+  schedule:
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+    inputs:
+      regex:
+        description: "Optional regex to filter tests (replaces the include/exclude lists)"
+        required: false
+        type: string
+
+jobs:
+  smoke_tests:
+    name: "CHI@NCAR"
+    uses: ./.github/workflows/tempest_action.yaml
+    with:
+      config-path: reference_configs/ncar_prod/
+      name: "CHI@NCAR"
+      regex: ${{ inputs.regex }}
+    secrets:
+      accounts_gpg_passphrase: ${{ secrets.accounts_gpg_passphrase }}
+      slack_webhook_url: ${{ secrets.slack_webhook_url }}
