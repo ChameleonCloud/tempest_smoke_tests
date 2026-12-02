@@ -73,3 +73,42 @@ export SECRET_PASSPHRASE="<the passphrase>"
 ```
 
 Then commit the updated `accounts.yaml.gpg`. Never commit the plaintext `accounts.yaml`.
+
+## Smoke-test history
+
+GitHub deletes artifacts after 90 days. `.github/workflows/sync_history.yaml` copies each run's
+CTRF report, `tempest.log` and subunit stream into a bucket on UC's object store
+(`https://chi.uc.chameleoncloud.org:7480`). It runs after each smoke test workflow and looks
+at every artifact that Github has so failed runs can self heal.
+
+Format for stored runs:
+```
+night=<YYYY-MM-DD>/suite=<slug>/<event>-<run_id>-<attempt>.json         CTRF report
+night=<YYYY-MM-DD>/suite=<slug>/<event>-<run_id>-<attempt>.log.gz       tempest.log
+night=<YYYY-MM-DD>/suite=<slug>/<event>-<run_id>-<attempt>.subunit.gz   subunit stream
+```
+
+`night` is the UTC date the run was created. Every attempt of a re-run is kept, in the same folder
+as the first attempt.
+
+The bucket is `smoke-test-results`, in the `chameleon_smoke_tests` project on UC.
+The workflow uses the repository secrets `UC_S3_ACCESS_KEY_ID` and `UC_S3_SECRET_ACCESS_KEY`.
+
+You can use the Github workflow or run the underlying script locally for manual runs.
+
+Local script usage:
+```sh
+python3 -I sync_history.py --repo ChameleonCloud/tempest_smoke_tests --dest ./history --dry-run
+```
+
+For an `s3://` destination, the script uses the AWS CLI. The AWS CLI should be configured with UC's endpoint, path-style addressing and the classic transfer client. 
+
+Example configuration and run:
+```sh
+aws configure set endpoint_url https://chi.uc.chameleoncloud.org:7480 --profile smoke-history
+aws configure set s3.addressing_style path --profile smoke-history
+aws configure set s3.preferred_transfer_client classic --profile smoke-history
+export AWS_PROFILE=smoke-history
+eval "$(aws configure export-credentials --format env)"
+python3 -I sync_history.py --repo ChameleonCloud/tempest_smoke_tests --dest s3://smoke-test-results --dry-run
+```
