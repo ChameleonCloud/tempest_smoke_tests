@@ -72,6 +72,15 @@ jobs:
           path: "workspace/logs/tempest.log"
         if: always()
 
+      - name: Upload subunit stream
+        uses: actions/upload-artifact@v4
+        with:
+          name: "${{inputs.name}}-subunit"
+          path: "workspace/.stestr/0"
+          include-hidden-files: true
+          if-no-files-found: warn
+        if: always()
+
       - name: Publish failures to slack
         run: npx slack-ctrf failed --title "${{inputs.name}}" "workspace/ctrf-results-0.json"
         env:
