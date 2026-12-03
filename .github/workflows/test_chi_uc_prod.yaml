@@ -1,0 +1,40 @@
+name: run smoke tests for CHI@UC
+
+on:
+  schedule:
+    - cron: "20 7 * * *"
+  workflow_dispatch:
+    inputs:
+      regex:
+        description: "Optional regex to filter tests (replaces the include/exclude lists)"
+        required: false
+        type: string
+      image_tests:
+        description: "Also run the image tests"
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  smoke_tests:
+    name: "CHI@UC"
+    uses: ./.github/workflows/tempest_action.yaml
+    with:
+      config-path: reference_configs/uc_prod/
+      name: "CHI@UC"
+      regex: ${{ inputs.regex }}
+    secrets:
+      accounts_gpg_passphrase: ${{ secrets.accounts_gpg_passphrase }}
+      slack_webhook_url: ${{ secrets.slack_webhook_url }}
+
+  image_tests:
+    name: "CHI@UC Image Tests"
+    if: github.event_name == 'schedule' || inputs.image_tests
+    uses: ./.github/workflows/tempest_action.yaml
+    with:
+      config-path: reference_configs/uc_prod/
+      name: "CHI@UC Image Tests"
+      regex: "blazar_tempest_plugin.tests.scenario.test_images"
+    secrets:
+      accounts_gpg_passphrase: ${{ secrets.accounts_gpg_passphrase }}
+      slack_webhook_url: ${{ secrets.slack_noncritical_webhook_url }}
