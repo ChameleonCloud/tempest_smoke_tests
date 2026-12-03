@@ -286,7 +286,7 @@ class Runs:
 
 
 def rate_remaining(repo):
-    # (limit, remaining) GitHub API requests this hour, from a real response's headers.
+    # (limit, remaining) GitHub API requests this hour
     out = gh_api("-i", f"repos/{repo}/actions/artifacts?per_page=1")
 
     headers = {}
@@ -342,8 +342,7 @@ def main(argv=None):
             have.setdefault((suite, int(run_id), EXT_TO_KIND[ext]), set()).add(int(attempt))
 
     # Telling which attempt made an artifact takes a run lookup, so compare counts first and only
-    # look up runs with more artifacts on GitHub than files here. (This misses a re-run only if
-    # the sync stays broken until the first attempt's artifacts expire.)
+    # look up runs with more artifacts on GitHub than files here.
     artifacts = list_artifacts(args.repo)
     missing = sorted((g for g, arts in artifacts.items() if len(have.get(g, ())) < len(arts)),
                      key=lambda g: artifacts[g][0])
