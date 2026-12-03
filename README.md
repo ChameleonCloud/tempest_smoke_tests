@@ -27,6 +27,29 @@ when we want to run tempest tests, we'll do the following
 3. copy include_list and exclude_list into the workspace
 4. 
 
+# Running tests in GitHub Actions
+
+Each site has its own workflow file, `.github/workflows/test_<site>.yaml`. All of them
+call the shared `tempest_action.yaml`, so a site's file only holds its schedule,
+config path and Slack channel.
+
+* Production sites run nightly at 07:20 UTC. DEV@UC only runs manually.
+* CHI@UC, CHI@TACC and KVM@TACC also run the image tests as a second job, which
+  reports to the non-critical Slack channel.
+* To run a site by hand, open its workflow in the Actions tab and click "Run workflow".
+  You can pass a regex to run a subset of tests, and tick "Also run the image tests"
+  on sites that have them.
+
+## Pausing a site
+
+To stop a site's tests, for example during maintenance, disable its workflow:
+Actions tab → select the site's workflow → `⋯` → **Disable workflow**. Or from the CLI:
+
+```sh
+gh workflow disable test_chi_tacc_prod.yaml
+gh workflow enable test_chi_tacc_prod.yaml
+```
+
 # accounts.yaml reauirements
 
 Each site needs an `accounts.yaml.gpg` file, encrypted from a source `accounts.yaml` file.

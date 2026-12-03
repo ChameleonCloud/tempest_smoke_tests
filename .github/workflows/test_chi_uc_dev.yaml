@@ -1,0 +1,22 @@
+name: run smoke tests for DEV@UC
+
+# Dev site: manual runs only, no nightly schedule.
+on:
+  workflow_dispatch:
+    inputs:
+      regex:
+        description: "Optional regex to filter tests (replaces the include/exclude lists)"
+        required: false
+        type: string
+
+jobs:
+  smoke_tests:
+    name: "DEV@UC"
+    uses: ./.github/workflows/tempest_action.yaml
+    with:
+      config-path: reference_configs/uc_dev/
+      name: "DEV@UC"
+      regex: ${{ inputs.regex }}
+    secrets:
+      accounts_gpg_passphrase: ${{ secrets.accounts_gpg_passphrase }}
+      slack_webhook_url: ${{ secrets.slack_webhook_url }}

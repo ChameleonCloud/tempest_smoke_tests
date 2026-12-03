@@ -6,7 +6,6 @@ Dockerfile
 uv.lock
 reference_configs
 templates
-test_matrix.json
 test_sets
 run_smoke_tests.sh
 crypt_secret.sh
