@@ -1,0 +1,53 @@
+name: sync smoke test history
+
+on:
+  # Trigger run after smoke tests have completed
+  workflow_run:
+    workflows: ["run smoke tests*"]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Only list what's missing"
+        type: boolean
+        default: false
+      max_downloads:
+        description: "Stop after this many artifact downloads"
+        type: string
+        default: "400"
+
+permissions:
+  actions: read
+  contents: read
+
+concurrency:
+  group: sync-smoke-test-history
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HAS_UC_S3_KEYS: ${{ secrets.UC_S3_ACCESS_KEY_ID != '' && secrets.UC_S3_SECRET_ACCESS_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Sync artifacts to the object store
+        if: env.HAS_UC_S3_KEYS == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.UC_S3_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.UC_S3_SECRET_ACCESS_KEY }}
+          AWS_ENDPOINT_URL: https://chi.uc.chameleoncloud.org:7480
+          AWS_DEFAULT_REGION: us-east-1
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+          MAX_DOWNLOADS: ${{ inputs.max_downloads || '400' }}
+        run: |
+          aws configure set default.s3.addressing_style path
+          aws configure set default.s3.preferred_transfer_client classic
+          python3 -I sync_history.py --repo "$GITHUB_REPOSITORY" --dest s3://smoke-test-results \
+            --max-downloads "$MAX_DOWNLOADS" ${DRY_RUN:+"$DRY_RUN"}
