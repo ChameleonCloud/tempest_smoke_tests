@@ -113,7 +113,7 @@ wheels = [
 [[package]]
 name = "blazar-tempest-plugin"
 version = "0.1.0"
-source = { git = "https://github.com/chameleoncloud/chi-blazar-tempest-plugin#a3d2a9a902a8c9419b322fa72a79fa7c24df637d" }
+source = { git = "https://github.com/chameleoncloud/chi-blazar-tempest-plugin#e47a7a188cba6d58ce192c6275f26c038b0970ed" }
 dependencies = [
     { name = "keystoneauth1" },
     { name = "tempest" },
